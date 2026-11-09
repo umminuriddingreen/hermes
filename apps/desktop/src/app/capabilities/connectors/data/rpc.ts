@@ -5,10 +5,10 @@ import type {
   ConnectorErrorReason,
   RpcMethods,
   ToolsChange
-} from '@hermes/shared'
-import { JsonRpcGatewayError } from '@hermes/shared'
+} from '@hii/shared'
+import { JsonRpcGatewayError } from '@hii/shared'
 
-import type { ProfileScope } from '@/hermes'
+import type { ProfileScope } from '@/hii'
 import { requestGatewayForAgent } from '@/store/gateway'
 
 export type { ConnectorErrorReason }

@@ -1,4 +1,4 @@
-import type { SessionInfo } from '@/types/hermes'
+import type { SessionInfo } from '@/types/hii'
 
 export interface SidebarSessionEntry {
   branchStem?: string

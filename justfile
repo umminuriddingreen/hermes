@@ -6,13 +6,13 @@ set windows-shell := ["bash", "-euo", "pipefail", "-c"]
 [group('setup')]
 [unix]
 setup:
-    bash setup-hermes.sh --runtime-only --test-environment
+    bash setup-hii.sh --runtime-only --test-environment
 
 # Provision the PM tools, Python runtime and test environment
 [group('setup')]
 [windows]
 setup:
-    powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup-hermes.ps1 -RuntimeOnly
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File setup-hii.ps1 -RuntimeOnly
 
 # Install the JS workspaces from pnpm-lock.yaml
 [group('setup')]
@@ -33,12 +33,12 @@ electron-runtime:
 [group('check')]
 [positional-arguments]
 check *args:
-    scripts/hermes-python scripts/check "$@"
+    scripts/hii-python scripts/check "$@"
 
 # Apply ruff and JS workspace autofixes to the tree
 [group('check')]
 fix:
-    scripts/hermes-python -m scripts.code_health.ruff_runner check --fix .
+    scripts/hii-python -m scripts.code_health.ruff_runner check --fix .
     pnpm -r fix
 
 # Run every JS workspace check
@@ -62,7 +62,7 @@ test +args:
 test-all:
     scripts/run_tests.sh
 
-# Run every JS workspace's tests (builds @hermes/ink first, as the TUI's check does)
+# Run every JS workspace's tests (builds @hii/ink first, as the TUI's check does)
 [group('test')]
 test-js:
     pnpm --dir ui-tui run build:ink
@@ -78,7 +78,7 @@ desktop:
 tui:
     pnpm --dir ui-tui run dev
 
-# Run a command against a throwaway HERMES_HOME (scripts/dev-sandbox.sh)
+# Run a command against a throwaway HII_HOME (scripts/dev-sandbox.sh)
 [group('dev')]
 [positional-arguments]
 sandbox *args:
@@ -102,8 +102,8 @@ docs-build:
 # Regenerate the skills dashboard data and the per-skill docs pages
 [group('docs')]
 docs-generate:
-    scripts/hermes-python website/scripts/extract-skills.py
-    scripts/hermes-python website/scripts/generate-skill-docs.py
+    scripts/hii-python website/scripts/extract-skills.py
+    scripts/hii-python website/scripts/generate-skill-docs.py
 
 # Run every docs check CI runs, after regenerating the skill docs
 [group('docs')]
@@ -118,12 +118,12 @@ docs-check-generated:
 # Fail on cross-page links that break on GitHub or on the site
 [group('docs')]
 docs-check-links:
-    scripts/hermes-python website/scripts/check_doc_links.py
+    scripts/hii-python website/scripts/check_doc_links.py
 
 # Lint docs for ASCII box diagrams (pm installs the pinned ascii-guard on first run)
 [group('docs')]
 docs-lint-diagrams:
-    scripts/hermes-python -m scripts.ci.python_packages ascii-guard==2.3.0 ruamel.yaml==0.18.17 -- -m ascii_guard.cli lint --exclude-code-blocks website/docs
+    scripts/hii-python -m scripts.ci.python_packages ascii-guard==2.3.0 ruamel.yaml==0.18.17 -- -m ascii_guard.cli lint --exclude-code-blocks website/docs
 
 # Stage pinned bionic pm packages and their runtime libraries into a Termux payload
 [group('dev')]
@@ -140,7 +140,7 @@ lock:
 [group('hooks')]
 [positional-arguments]
 ruff +files:
-    scripts/hermes-python -m scripts.code_health.ruff_runner check --config ruff.pre-commit.toml "$@"
+    scripts/hii-python -m scripts.code_health.ruff_runner check --config ruff.pre-commit.toml "$@"
 
 # Pre-commit: eslint on the given files, from the calling workspace
 [group('hooks')]

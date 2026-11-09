@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-import hermes_constants_scratch as scratch
+import hii_constants_scratch as scratch
 
 pytestmark = [
     pytest.mark.platforms("posix"),

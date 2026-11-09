@@ -6,9 +6,9 @@ import time
 import pytest
 import psutil
 
-from hermes_cli.process_identity import worker_birth
-from hermes_state import SessionDB
-from hermes_state_runtime import RuntimeStoreError
+from hii_cli.process_identity import worker_birth
+from hii_state import SessionDB
+from hii_state_runtime import RuntimeStoreError
 from tools import async_delegation as ledger
 
 

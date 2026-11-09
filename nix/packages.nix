@@ -1,4 +1,4 @@
-# nix/packages.nix — Hermes Agent package built with uv2nix
+# nix/packages.nix — hii Agent package built with uv2nix
 { inputs, ... }:
 {
   perSystem =
@@ -34,7 +34,7 @@
       branch = if rawRef != null then builtins.replaceStrings [ "refs/heads/" ] [ "" ] rawRef else null;
       dirty = dirtyRevision != null;
       lastModified = inputs.self.lastModified or null;
-      minimal = pkgs.callPackage ./hermes-agent.nix {
+      minimal = pkgs.callPackage ./hii-agent.nix {
         inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;
         # Passed explicitly so `override (prev: ...)` sees it: a function form that appends to
         # `prev.extraDependencyGroups` worked before the shipped groups moved to
@@ -94,15 +94,15 @@
           defaultDependencyGroups = [ "messaging" ];
         };
 
-        tui = full.hermesTui;
-        web = full.hermesWeb;
-        webapp = full.hermesWebapp;
-        desktop = full.hermesDesktop;
+        tui = full.hiiTui;
+        web = full.hiiWeb;
+        webapp = full.hiiWebapp;
+        desktop = full.hiiDesktop;
 
         # The fixed-output pnpm store every frontend installs from; its hash
         # lives in nix/pnpm-deps-hash (`nix run .#update-pnpm-lockfile`).
-        pnpm-deps = full.hermesNpmLib.pnpmDeps;
-        update-pnpm-lockfile = full.hermesNpmLib.updatePnpmLockfile;
+        pnpm-deps = full.hiiNpmLib.pnpmDeps;
+        update-pnpm-lockfile = full.hiiNpmLib.updatePnpmLockfile;
       }
       # Every pm lockfile tool as its own installable derivation:
       # `nix build .#pm-ripgrep`, `nix build .#pm-gh`, ...

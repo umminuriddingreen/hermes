@@ -11,21 +11,21 @@ interface LayoutEntry {
 }
 
 export const LAYOUT_KEYS = {
-  floating: 'hermes.desktop.floatingPanes.v1',
-  tree: 'hermes.desktop.layoutTree.v2',
-  preset: 'hermes.desktop.layoutPreset.active',
-  panes: 'hermes.desktop.paneStates.v1',
-  dismissed: 'hermes.desktop.dismissedPanes.v1',
-  shares: 'hermes.desktop.paneShare.v1',
-  sharePartners: 'hermes.desktop.paneSharePartners.v1',
-  hiddenTabs: 'hermes.desktop.hiddenStripTabs.v1',
-  placed: 'hermes.desktop.userPlacedPanes.v1',
-  flipped: 'hermes.desktop.panesFlipped',
-  collapsed: 'hermes.desktop.collapsedTreeSides.v1'
+  floating: 'hii.desktop.floatingPanes.v1',
+  tree: 'hii.desktop.layoutTree.v2',
+  preset: 'hii.desktop.layoutPreset.active',
+  panes: 'hii.desktop.paneStates.v1',
+  dismissed: 'hii.desktop.dismissedPanes.v1',
+  shares: 'hii.desktop.paneShare.v1',
+  sharePartners: 'hii.desktop.paneSharePartners.v1',
+  hiddenTabs: 'hii.desktop.hiddenStripTabs.v1',
+  placed: 'hii.desktop.userPlacedPanes.v1',
+  flipped: 'hii.desktop.panesFlipped',
+  collapsed: 'hii.desktop.collapsedTreeSides.v1'
 } as const
 
 function migrateLayoutScopes(initialMode: InterfaceMode) {
-  const marker = 'hermes.desktop.layoutModeScopes.v1'
+  const marker = 'hii.desktop.layoutModeScopes.v1'
   const legacy = new Map<string, string>()
 
   if (readKey(marker) !== null) {

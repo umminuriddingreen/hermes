@@ -32,9 +32,9 @@ def _state_dir() -> Path:
     override = os.environ.get("WATCHER_STATE_DIR")
     if override:
         return Path(override)
-    # Default: $HERMES_HOME/watcher-state/, falling back to ~/.hermes/watcher-state/.
-    hermes_home = os.environ.get("HERMES_HOME") or str(Path.home() / ".hermes")
-    return Path(hermes_home) / "watcher-state"
+    # Default: $HII_HOME/watcher-state/, falling back to ~/.hii/watcher-state/.
+    hii_home = os.environ.get("HII_HOME") or str(Path.home() / ".hii")
+    return Path(hii_home) / "watcher-state"
 
 
 class Watermark:

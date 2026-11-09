@@ -1,6 +1,6 @@
 # Dashboard compilation consumes prepared icons; no npm lifecycle preparation.
-{ hermesNpmLib, generatedIcons, ... }:
-hermesNpmLib.buildPnpmPackage {
+{ hiiNpmLib, generatedIcons, ... }:
+hiiNpmLib.buildPnpmPackage {
   dirs = [
     "web"
     "apps/shared"

@@ -1,4 +1,4 @@
-import type { PluginsManageResult, PluginUpdateAllRow } from '@hermes/shared'
+import type { PluginsManageResult, PluginUpdateAllRow } from '@hii/shared'
 import { atom } from 'nanostores'
 
 import { type GatewayRequest, loadAgentPlugins } from '@/store/agent-plugins'

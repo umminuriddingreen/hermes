@@ -9,8 +9,8 @@
 
 import { atom, computed } from 'nanostores'
 
-import { getLocalCatalog, getLocalModelsStatus } from '@/hermes'
-import type { LocalCatalogModel, LocalModelsStatus } from '@/types/hermes'
+import { getLocalCatalog, getLocalModelsStatus } from '@/hii'
+import type { LocalCatalogModel, LocalModelsStatus } from '@/types/hii'
 
 import { $localModelsEnabled } from './local-models-flag'
 import { $connection } from './session'
@@ -173,10 +173,10 @@ interface LocalSetupDebug {
 
 declare global {
   interface Window {
-    __hermesTips?: LocalSetupDebug
+    __hiiTips?: LocalSetupDebug
   }
 }
 
-window.__hermesTips = {
+window.__hiiTips = {
   state: () => ({ eligibility: $localSetupEligibility.get(), localModelsEnabled: $localModelsEnabled.get() })
 }

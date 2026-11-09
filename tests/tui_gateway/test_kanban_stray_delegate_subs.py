@@ -8,11 +8,11 @@ session row but never touches kanban.db, so those cards kept notifying the subag
 import sqlite3
 from unittest.mock import patch
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_db_notify as kbn
-from hermes_state import SessionDB
-from hermes_state_delegate_children import delegate_descendant_ids
+from hii_cli import kanban_db as kb
+from hii_cli import kanban_db_connect as kbc
+from hii_cli import kanban_db_notify as kbn
+from hii_state import SessionDB
+from hii_state_delegate_children import delegate_descendant_ids
 from tui_gateway import server
 
 

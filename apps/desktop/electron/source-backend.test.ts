@@ -75,26 +75,26 @@ test.skipIf(process.platform === 'win32')(
 
     const env: NodeJS.ProcessEnv = Object.fromEntries(
       Object.entries(process.env).filter(
-        ([key]: [string, string | undefined]): boolean => !/^(HERMES_|PYTHON|UV_|VIRTUAL_ENV|XDG_)/.test(key)
+        ([key]: [string, string | undefined]): boolean => !/^(HII_|PYTHON|UV_|VIRTUAL_ENV|XDG_)/.test(key)
       )
     )
 
     Object.assign(env, {
       HOME: home,
       USERPROFILE: home,
-      HERMES_HOME: path.join(home, '.hermes'),
-      HERMES_RUNTIME_DIR: path.join(temp, 'tools'),
-      HERMES_DISABLE_LAZY_INSTALLS: '1',
+      HII_HOME: path.join(home, '.hii'),
+      HII_RUNTIME_DIR: path.join(temp, 'tools'),
+      HII_DISABLE_LAZY_INSTALLS: '1',
       XDG_CONFIG_HOME: path.join(temp, 'config'),
       XDG_CONFIG_DIRS: path.join(temp, 'config'),
       PYTHONDONTWRITEBYTECODE: '1',
       UV_CACHE_DIR: path.join(temp, 'cache'),
       UV_OFFLINE: '1'
     })
-    const python: string = process.env.HERMES_PYTHON || 'python3'
+    const python: string = process.env.HII_PYTHON || 'python3'
     const fixtureScript: string = path.join(import.meta.dirname, 'fixtures', 'source-backend.py')
     const token: string = 'desktop-pm-contract'
-    env.HERMES_DASHBOARD_SESSION_TOKEN = token
+    env.HII_DASHBOARD_SESSION_TOKEN = token
     vi.stubEnv('HOME', home)
 
     try {
@@ -135,7 +135,7 @@ test.skipIf(process.platform === 'win32')(
         }
 
         const backend: SourceBackend | null = await resolveSourceInstallationBackend(fixture.root, SERVE_ARGS, {
-          hermesHome: env.HERMES_HOME,
+          hiiHome: env.HII_HOME,
           env
         })
 
@@ -162,7 +162,7 @@ test.skipIf(process.platform === 'win32')(
           const port: number = (await waitForDashboardPort(child, 45_000)) as number
 
           const response: Response = await fetch(`http://127.0.0.1:${port}/api/health`, {
-            headers: { 'X-Hermes-Session-Token': token }
+            headers: { 'X-hii-Session-Token': token }
           })
 
           assert.equal(response.status, 200, output)
@@ -191,7 +191,7 @@ test.skipIf(process.platform === 'win32')(
               encoding: 'utf8',
               timeout: 15_000
             }),
-            /Hermes/
+            /hii/
           )
           assert.equal(fs.existsSync(poison), false)
         }
@@ -199,7 +199,7 @@ test.skipIf(process.platform === 'win32')(
 
       fs.unlinkSync(fixture.launcher)
       assert.equal(
-        await resolveSourceInstallationBackend(fixture.root, SERVE_ARGS, { hermesHome: env.HERMES_HOME, env }),
+        await resolveSourceInstallationBackend(fixture.root, SERVE_ARGS, { hiiHome: env.HII_HOME, env }),
         null,
         'a missing PM command must not fall back to the stale venv'
       )

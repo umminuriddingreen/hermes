@@ -181,11 +181,11 @@ export interface Translations {
     starting: string;
     startedInBackground: string;
     stopped: string;
-    updateHermes: string;
-    updateHermesConfirmMessage?: string;
-    updateHermesConfirmNow?: string;
-    updateHermesConfirmTitle?: string;
-    updatingHermes: string;
+    updatehii: string;
+    updatehiiConfirmMessage?: string;
+    updatehiiConfirmNow?: string;
+    updatehiiConfirmTitle?: string;
+    updatinghii: string;
     waitingForOutput: string;
   };
 
@@ -656,7 +656,7 @@ export interface Translations {
     fontMono?: string;
   };
 
-  // ── Achievements plugin (plugins/hermes-achievements) ──
+  // ── Achievements plugin (plugins/hii-achievements) ──
   achievements: {
     hero: {
       kicker: string;

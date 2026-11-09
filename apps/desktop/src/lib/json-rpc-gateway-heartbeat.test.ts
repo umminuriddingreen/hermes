@@ -1,4 +1,4 @@
-import { JsonRpcGatewayClient } from '@hermes/shared'
+import { JsonRpcGatewayClient } from '@hii/shared'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 interface ListenerEntry {

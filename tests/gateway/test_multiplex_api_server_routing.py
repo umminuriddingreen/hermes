@@ -44,7 +44,7 @@ class TestApiServerProfileResolution:
     def test_unserved_prefix_is_rejected(self, monkeypatch):
         adapter = _make_adapter(multiplex=True)
         monkeypatch.setattr(
-            "hermes_cli.profiles.profiles_to_serve",
+            "hii_cli.profiles.profiles_to_serve",
             lambda multiplex: [
                 ("default", "/profiles/default"),
                 ("worker", "/profiles/worker"),
@@ -60,13 +60,13 @@ class TestApiServerProfileResolution:
             is _PROFILE_REJECTED
         )
 
-    def test_hermes_handle_aliases_to_default_profile(self, monkeypatch):
-        """A peer advertises its default profile's @handle as 'hermes' (botHandle()), but the
-        mirror is keyed by profile name — '/p/hermes/' must reach the same profile '/p/default/'
+    def test_hii_handle_aliases_to_default_profile(self, monkeypatch):
+        """A peer advertises its default profile's @handle as 'hii' (botHandle()), but the
+        mirror is keyed by profile name — '/p/hii/' must reach the same profile '/p/default/'
         does (#118076), not 404."""
         adapter = _make_adapter(multiplex=True)
         monkeypatch.setattr(
-            "hermes_cli.profiles.profiles_to_serve",
+            "hii_cli.profiles.profiles_to_serve",
             lambda multiplex: [
                 ("default", "/profiles/default"),
                 ("worker", "/profiles/worker"),
@@ -74,25 +74,25 @@ class TestApiServerProfileResolution:
         )
 
         assert (
-            adapter._resolve_request_profile(cast(Any, _FakeReq("hermes")))
+            adapter._resolve_request_profile(cast(Any, _FakeReq("hii")))
             == "default"
         )
 
-    def test_real_hermes_profile_is_not_shadowed_by_the_alias(self, monkeypatch):
-        """A gateway that genuinely serves a profile literally named 'hermes' must keep
+    def test_real_hii_profile_is_not_shadowed_by_the_alias(self, monkeypatch):
+        """A gateway that genuinely serves a profile literally named 'hii' must keep
         resolving to itself, never silently redirect to 'default'."""
         adapter = _make_adapter(multiplex=True)
         monkeypatch.setattr(
-            "hermes_cli.profiles.profiles_to_serve",
+            "hii_cli.profiles.profiles_to_serve",
             lambda multiplex: [
                 ("default", "/profiles/default"),
-                ("hermes", "/profiles/hermes"),
+                ("hii", "/profiles/hii"),
             ],
         )
 
         assert (
-            adapter._resolve_request_profile(cast(Any, _FakeReq("hermes")))
-            == "hermes"
+            adapter._resolve_request_profile(cast(Any, _FakeReq("hii")))
+            == "hii"
         )
 
 
@@ -101,31 +101,31 @@ _NOT_SERVED = "profile_not_served"
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("multiplex,gateway_home,legacy_hermes,answers", [
+@pytest.mark.parametrize("multiplex,gateway_home,legacy_hii,answers", [
     # Single-profile gateways: the handle is the default profile's, and nobody else's.
-    (False, "", None, {"hermes": None, "default": None, "worker": _UNKNOWN}),
-    (False, "profiles/worker", None, {"hermes": _UNKNOWN, "default": _UNKNOWN, "worker": None}),
-    (False, "profiles/hermes", "live", {"hermes": None, "default": _UNKNOWN}),
-    # A real legacy 'hermes' profile the gateway does not serve is never answered by default.
-    (False, "", "live", {"hermes": _NOT_SERVED, "default": None}),
-    (True, "", None, {"hermes": "default", "worker": "worker"}),
-    (True, "", "live", {"hermes": "hermes", "default": "default"}),
-    (True, "", "parked", {"hermes": _NOT_SERVED, "default": "default"}),
+    (False, "", None, {"hii": None, "default": None, "worker": _UNKNOWN}),
+    (False, "profiles/worker", None, {"hii": _UNKNOWN, "default": _UNKNOWN, "worker": None}),
+    (False, "profiles/hii", "live", {"hii": None, "default": _UNKNOWN}),
+    # A real legacy 'hii' profile the gateway does not serve is never answered by default.
+    (False, "", "live", {"hii": _NOT_SERVED, "default": None}),
+    (True, "", None, {"hii": "default", "worker": "worker"}),
+    (True, "", "live", {"hii": "hii", "default": "default"}),
+    (True, "", "parked", {"hii": _NOT_SERVED, "default": "default"}),
 ])
-async def test_hermes_handle_reaches_the_default_profile_only_when_no_hermes_profile_exists(
-        tmp_path, monkeypatch, multiplex, gateway_home, legacy_hermes, answers):
-    """'/p/hermes/' is Bot Mode's handle for the default profile (#118076): a gateway serving the
+async def test_hii_handle_reaches_the_default_profile_only_when_no_hii_profile_exists(
+        tmp_path, monkeypatch, multiplex, gateway_home, legacy_hii, answers):
+    """'/p/hii/' is Bot Mode's handle for the default profile (#118076): a gateway serving the
     default profile answers it, one running another profile refuses it with the unknown-profile
     404 (peer clients report it as ambiguous, never reroute), and a host with a real pre-reservation
-    'hermes' profile keeps the name for it (refusing distinctly when this gateway does not serve it)."""
+    'hii' profile keeps the name for it (refusing distinctly when this gateway does not serve it)."""
     root = tmp_path / "root"
-    homes = [root, root / "profiles" / "worker"] + ([root / "profiles" / "hermes"] if legacy_hermes else [])
+    homes = [root, root / "profiles" / "worker"] + ([root / "profiles" / "hii"] if legacy_hii else [])
     for home in homes:
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("{}\n", encoding="utf-8")
-    if legacy_hermes == "parked":
-        (root / "profiles" / "hermes" / "gateway.parked").write_text("", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root / gateway_home))
+    if legacy_hii == "parked":
+        (root / "profiles" / "hii" / "gateway.parked").write_text("", encoding="utf-8")
+    monkeypatch.setenv("HII_HOME", str(root / gateway_home))
     adapter = _make_adapter(multiplex=multiplex)
 
     async def handler(request):
@@ -146,22 +146,22 @@ async def test_hermes_handle_reaches_the_default_profile_only_when_no_hermes_pro
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("multiplex,legacy_hermes,answers", [
-    (True, True, {"Hermes": "hermes", "HERMES": "hermes", "Worker": "worker", "Default": "default"}),
-    (True, False, {"Hermes": "default", "Worker": "worker"}),
-    (False, True, {"Hermes": _NOT_SERVED}),
-    (False, False, {"Hermes": None}),
+@pytest.mark.parametrize("multiplex,legacy_hii,answers", [
+    (True, True, {"hii": "hii", "HII": "hii", "Worker": "worker", "Default": "default"}),
+    (True, False, {"hii": "default", "Worker": "worker"}),
+    (False, True, {"hii": _NOT_SERVED}),
+    (False, False, {"hii": None}),
 ])
-async def test_profile_prefix_names_the_same_profile_in_any_case(tmp_path, monkeypatch, multiplex, legacy_hermes, answers):
-    """Profile ids are lowercase (``normalize_profile_name``), so ``/p/Hermes/`` is ``/p/hermes/``:
-    a real 'hermes' profile keeps it, and only without one does it alias the default. An
-    exact-case comparison answered it with the unknown-profile 404, so box/Hermes reached no
+async def test_profile_prefix_names_the_same_profile_in_any_case(tmp_path, monkeypatch, multiplex, legacy_hii, answers):
+    """Profile ids are lowercase (``normalize_profile_name``), so ``/p/hii/`` is ``/p/hii/``:
+    a real 'hii' profile keeps it, and only without one does it alias the default. An
+    exact-case comparison answered it with the unknown-profile 404, so box/hii reached no
     agent (and older peer clients, which rerouted on that 404, sent it to the default profile)."""
     root = tmp_path / "root"
-    for home in [root, root / "profiles" / "worker"] + ([root / "profiles" / "hermes"] if legacy_hermes else []):
+    for home in [root, root / "profiles" / "worker"] + ([root / "profiles" / "hii"] if legacy_hii else []):
         home.mkdir(parents=True, exist_ok=True)
         (home / "config.yaml").write_text("{}\n", encoding="utf-8")
-    monkeypatch.setenv("HERMES_HOME", str(root))
+    monkeypatch.setenv("HII_HOME", str(root))
     adapter = _make_adapter(multiplex=multiplex)
 
     async def handler(request):
@@ -186,9 +186,9 @@ class TestApiServerModelsUnderProfile:
     def test_resolve_model_name_follows_active_profile(self, monkeypatch):
         """When the request is scoped to a named profile, advertise that name."""
         adapter = _make_adapter(multiplex=True)
-        adapter._model_name = "hermes-agent"
+        adapter._model_name = "hii-agent"
         monkeypatch.setattr(
-            "hermes_cli.profiles.get_active_profile_name",
+            "hii_cli.profiles.get_active_profile_name",
             lambda: "coder",
         )
         token_prof = _api_request_profile.set("coder")
@@ -199,11 +199,11 @@ class TestApiServerModelsUnderProfile:
 
 
 class TestApiServerSessionProfileBinding:
-    """HERMES_SESSION_PROFILE must be bound per /p/<profile>/ request.
+    """HII_SESSION_PROFILE must be bound per /p/<profile>/ request.
 
     Regression guard for cross-profile sandbox reuse: before the fix,
     _bind_api_server_session never passed ``profile`` to set_session_vars,
-    so every API-server turn bound HERMES_SESSION_PROFILE="" and the
+    so every API-server turn bound HII_SESSION_PROFILE="" and the
     terminal tool collapsed ALL api_server sessions (default AND org
     profiles) onto the shared "default" container key — letting org-profile
     turns reuse the default profile's sandbox (SSH key / secrets exposure).
@@ -220,7 +220,7 @@ class TestApiServerSessionProfileBinding:
             profile="nm-media",
         )
         try:
-            assert get_session_env("HERMES_SESSION_PROFILE") == "nm-media"
+            assert get_session_env("HII_SESSION_PROFILE") == "nm-media"
         finally:
             clear_session_vars(tokens)
 

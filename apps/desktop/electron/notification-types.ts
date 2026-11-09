@@ -1,4 +1,4 @@
-export interface HermesNotification {
+export interface hiiNotification {
   title?: string
   body?: string
   silent?: boolean

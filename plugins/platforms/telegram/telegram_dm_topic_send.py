@@ -6,7 +6,7 @@ chats of bots with forum topic mode enabled"). When Telegram rejects that id (an
 deleted it, or forum mode was turned off (#95517). Every retry removes exactly the constraint that failed
 (#136808): the dead route goes, and so does the reply anchor, which points into the dead topic and would
 otherwise steer the retry back there. Pruning the dead topic's binding (the chat's last one disables topic
-mode, ``hermes_state_telegram.delete_telegram_topic_binding``) stops inbound recovery steering into it.
+mode, ``hii_state_telegram.delete_telegram_topic_binding``) stops inbound recovery steering into it.
 """
 
 from __future__ import annotations

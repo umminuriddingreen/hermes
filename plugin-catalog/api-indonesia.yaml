@@ -7,8 +7,8 @@ description: "Indonesian public data from official sources through API Indonesia
 maintainer: khmuhtadin
 tier: community
 category: tools
-docs_url: https://github.com/khmuhtadin/api-indonesia-examples#install-in-hermes-agent
-requires_hermes: ">=0.21.6"
+docs_url: https://github.com/khmuhtadin/api-indonesia-examples#install-in-hii-agent
+requires_hii: ">=0.21.6"
 readme: true
 platforms: []
 capabilities:

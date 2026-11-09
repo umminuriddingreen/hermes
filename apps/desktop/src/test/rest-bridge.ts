@@ -1,12 +1,12 @@
 import { vi } from 'vitest'
 
-import type { HermesApiRequest } from '@/global'
+import type { hiiApiRequest } from '@/global'
 
-/** Install a fake `window.hermesDesktop.api`, the preload bridge every REST helper sends through. */
-export function installRestBridge(answer: (request: HermesApiRequest) => object) {
-  const api = vi.fn(async (request: HermesApiRequest) => answer(request))
+/** Install a fake `window.hiiDesktop.api`, the preload bridge every REST helper sends through. */
+export function installRestBridge(answer: (request: hiiApiRequest) => object) {
+  const api = vi.fn(async (request: hiiApiRequest) => answer(request))
 
-  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { api } })
+  Object.defineProperty(window, 'hiiDesktop', { configurable: true, value: { api } })
 
   return api
 }
