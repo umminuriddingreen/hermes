@@ -15,6 +15,7 @@ import io
 import shlex
 from contextlib import redirect_stdout
 from io import StringIO
+from pathlib import Path
 
 from agent.i18n import t
 
@@ -256,6 +257,83 @@ class CLICommandsSessionToolsMixin:
         _cp(f"  {_t('image.attached', name=image_path.name)}")
         if _remainder:
             _cprint(f"  {_DIM}{_t('image.now_type_prompt', text=_remainder)}{_RST}")
+
+    def _handle_preview_command(self, cmd_original: str):
+        """Handle /preview <path|last> — interactive preview of image or markdown.
+        
+        /preview <path>  — preview image or markdown file
+        /preview last    — preview last assistant message
+        /preview img <path> — force image mode
+        /preview md <path|last> — force markdown mode
+        """
+        raw_args = (cmd_original.split(None, 1)[1].strip() if " " in cmd_original else "")
+        if not raw_args:
+            return _cp(_dim_line("/preview <path> | /preview last | /preview img <path> | /preview md <path|last>"))
+        
+        parts = raw_args.split(None, 1)
+        mode = parts[0].lower()
+        arg = parts[1] if len(parts) > 1 else ""
+        
+        try:
+            from hii_cli.cli_interactive_preview import preview_image_interactive, preview_markdown_interactive
+            from hii_cli.cli_terminal_preview import detect_terminal_graphics
+            
+            if mode == "img" and arg:
+                # Force image mode
+                image_path = Path(arg).expanduser()
+                if not image_path.exists():
+                    return _cp(_dim_line(f"Image not found: {arg}"))
+                preview_image_interactive(image_path)
+                
+            elif mode == "md" and arg:
+                # Force markdown mode
+                if arg == "last":
+                    text = self._get_last_assistant_text()
+                    if not text:
+                        return _cp(_dim_line("No assistant messages yet"))
+                else:
+                    md_path = Path(arg).expanduser()
+                    if not md_path.exists():
+                        return _cp(_dim_line(f"File not found: {arg}"))
+                    text = md_path.read_text(encoding='utf-8')
+                preview_markdown_interactive(text)
+                
+            elif mode == "last":
+                # Auto-detect: try markdown from last assistant message
+                text = self._get_last_assistant_text()
+                if not text:
+                    return _cp(_dim_line("No assistant messages yet"))
+                preview_markdown_interactive(text)
+                
+            else:
+                # Auto-detect from file extension
+                path = Path(mode).expanduser()
+                if not path.exists():
+                    return _cp(_dim_line(f"File not found: {mode}"))
+                
+                if path.suffix.lower() in {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.tiff'}:
+                    preview_image_interactive(path)
+                elif path.suffix.lower() in {'.md', '.markdown', '.txt'}:
+                    text = path.read_text(encoding='utf-8')
+                    preview_markdown_interactive(text)
+                else:
+                    return _cp(_dim_line(f"Unsupported file type: {path.suffix}"))
+                    
+        except Exception as e:
+            _cp(_dim_line(f"Preview failed: {e}"))
+    
+    def _get_last_assistant_text(self) -> str:
+        """Get text content of last assistant message."""
+        from cli import _assistant_copy_text
+        assistant = [m for m in self.conversation_history if m.get("role") == "assistant"]
+        if not assistant:
+            return ""
+        # Find last message with copyable text
+        for msg in reversed(assistant):
+            text = _assistant_copy_text(msg.get("content"))
+            if text:
+                return text
+        return ""
 
     # ---- /tools, /profile -----------------------------------------------------------------
     def _handle_tools_command(self, cmd: str):

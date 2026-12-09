@@ -340,6 +340,8 @@ COMMAND_REGISTRY: list[CommandDef] = [
                cli_only=True, desktop="terminal"),
     CommandDef("image", "Attach a local image file for your next prompt", "Info",
                cli_only=True, args_hint="<path>", desktop="terminal"),
+    CommandDef("preview", "Interactive preview of images or markdown", "Info",
+               cli_only=True, args_hint="<path|last>", desktop="terminal"),
     CommandDef("update", "Update hii Agent to the latest version", "Info",
                busy_policy="dispatch", desktop="terminal"),
     CommandDef("version", "Show hii Agent version", "Info", aliases=("v",),
